@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPRATE SENSI - GERADOR DE SENSIBILIDADE</title>
+    <style>
+        :root {
+            --bg-dark: #080a08;
+            --card-bg: #111512;
+            --primary-green: #00ff66;
+            --glow-green: rgba(0, 255, 102, 0.4);
+            --text-gray: #8e938f;
+            --text-light: #ffffff;
+            --border-gray: #222a25;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Orbitron', 'Segoe UI', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(var(--glow-green) 0.5px, transparent 0.5px), radial-gradient(var(--glow-green) 0.5px, #080a08 0.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: var(--text-light);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 480px;
+            margin-bottom: 50px;
+        }
+
+        .app-title {
+            text-align: center;
+            margin: 25px 0 5px 0;
+            font-size: 2.5rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px var(--primary-green);
+            font-weight: 900;
+        }
+
+        .app-subtitle {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        .section-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-gray);
+            border-radius: 16px;
+            padding: 20px 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--primary-green);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .btn-choice {
+            background-color: #1a221c;
+            border: 1px solid var(--border-gray);
+            color: var(--text-light);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .btn-choice.active {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+            color: #000000;
+            box-shadow: 0 0 15px var(--glow-green);
+            font-weight: bold;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: #1a221c;
+            border: 1px solid var(--border-gray);
+            border-radius: 12px;
+            padding: 14px 14px 14px 40px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            opacity: 0.6;
+        }
+
+        .list-container {
+            max-height: 160px;
+            overflow-y: auto;
+            background: #151c17;
+            border-radius: 12px;
+            border: 1px solid var(--border-gray);
+        }
+
+        .list-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #1a221c;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            transition: all 0.2s ease;
+        }
+
+        .list-item:hover {
+            background-color: #222a25;
+            color: #fff;
+        }
+
+        .list-item.selected {
+            background-color: var(--primary-green) !important;
+            color: #000000 !important;
+            font-weight: bold;
+        }
+
+        .dpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .btn-dpi {
+            background-color: #1a221c;
+            border: 1px solid var(--border-gray);
+            color: #fff;
+            padding: 12px 5px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .btn-dpi.active {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+            color: #000000;
+            box-shadow: 0 0 12px var(--glow-green);
+        }
+
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .btn-type {
+            background-color: #1a221c;
+            border: 1px solid var(--border-gray);
+            color: #fff;
+            padding: 14px 5px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-type .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .btn-type.active[data-type="baixa"] { background-color: #00ddff; border-color: #00ddff; color: #000; box-shadow: 0 0 12px rgba(0,221,255,0.6); }
+        .btn-type.active[data-type="media"] { background-color: #d49a00; border-color: #d49a00; color: #fff; box-shadow: 0 0 12px rgba(212,154,0,0.6); }
+        .btn-type.active[data-type="alta"] { background-color: var(--primary-green); border-color: var(--primary-green); color: #000; box-shadow: 0 0 12px var(--glow-green); }
+
+        .action-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #fff;
+            cursor: pointer;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: transform 0.1s ease, filter 0.2s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gerar { background: linear-gradient(90deg, #00aa44, var(--primary-green)); color: #000; }
+        .btn-pro { background: linear-gradient(90deg, #b38600, #e6b000); }
+        .btn-ia { background: linear-gradient(90deg, #6a0dad, #9400d3); }
+
+        .result-panel {
+            display: none;
+            background: #111512;
+            border: 2px solid var(--primary-green);
+            box-shadow: 0 0 20px var(--glow-green);
+            border-radius: 16px;
+            padding: 20px 15px;
+            margin-top: 25px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .result-box {
+            background-color: #1a221c;
+            border: 1px solid var(--border-gray);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .result-val {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .btn-copy-sensi {
+            width: 100%;
+            padding: 15px;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <h1 class="app-title">SPRATE SENSI</h1>
+        <p class="app-subtitle">Gerador de Sensibilidade Free Fire</p>
+
+        <div class="section-card">
+            <div class="section-title">Selecione seu Dispositivo</div>
+            <div class="device-grid">
+                <button class="btn-choice active" onclick="setDevice('android', event)">Android</button>
+                <button class="btn-choice" onclick="setDevice('ios', event)">iOS</button>
+                <button class="btn-choice" onclick="setDevice('emulador', event)">Emulador</button>
+                <button class="btn-choice" onclick="setDevice('mobilador', event)">Mobilador</button>
+            </div>
+        </div>
+
+        <div class="section-card" id="brand-card">
+            <div class="section-title" id="search-title-1">Escolha a Marca do Celular</div>
+            <div class="search-box">
+                <input type="text" class="search-input" id="search-1" placeholder="Pesquisar marca..." oninput="filterList(1)">
+            </div>
+            <div class="list-container" id="list-1"></div>
+        </div>
+
+        <div class="section-card" id="model-card">
+            <div class="section-title" id="search-title-2">Escolha o Modelo do Celular</div>
+            <div class="search-box">
+                <input type="text" class="search-input" id="search-2" placeholder="Pesquisar modelo..." oninput="filterList(2)">
+            </div>
+            <div class="list-container" id="list-2"></div>
+        </div>
+
+        <div class="section-card" id="dpi-card">
+            <div class="section-title">Selecione a DPI do seu Celular</div>
+            <div class="dpi-grid">
+                <button class="btn-dpi" onclick="selectDpi(this)">300</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">320</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">360</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">400</button>
+                <button class="btn-dpi active" onclick="selectDpi(this)">411</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">420</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">440</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">480</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">520</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">560</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">600</button>
+                <button class="btn-dpi" onclick="selectDpi(this)">640</button>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title">Escolha o Tipo de Sensibilidade</div>
+            <div class="type-grid">
+                <button class="btn-type" data-type="baixa" onclick="selectType('baixa')">
+                    <span class="dot" style="color: #00ddff; background-color: #00ddff;"></span>
+                    Sensi Baixa
+                </button>
+                <button class="btn-type active" data-type="media" onclick="selectType('media')">
+                    <span class="dot" style="color: #d49a00; background-color: #d49a00;"></span>
+                    Sensi Média
+                </button>
+                <button class="btn-type" data-type="alta" onclick="selectType('alta')">
+                    <span class="dot" style="color: var(--primary-green); background-color: var(--primary-green);"></span>
+                    Sensi Alta
+                </button>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-title">Escolher Sensi de Jogador Famoso</div>
+            <div class="search-box">
+                <input type="text" class="search-input" id="search-players" placeholder="Pesquisar jogador..." oninput="filterPlayers()">
+            </div>
+            <div class="list-container" id="list-players"></div>
+        </div>
+
+        <button class="action-btn btn-gerar" onclick="generateSensi('Normal')">🎯 Gerar Sensi</button>
+        <button class="action-btn btn-pro" onclick="generateSensi('Pro')">⚡ Gerar Sensi Pro</button>
+        <button class="action-btn btn-ia" onclick="generateSensi('IA')">🧠 Gerar Sensi com IA</button>
+
+        <div class="result-panel" id="result-panel">
+            <div class="section-title" id="result-title" style="color: #fff; text-align: center; font-size: 1.1rem; margin-bottom: 20px;">Sensibilidade Gerada</div>
+            <div class="result-grid">
+                <div class="result-box"><div class="result-label">Geral</div><div class="result-val" id="res-geral">95</div></div>
+                <div class="result-box"><div class="result-label">Ponto Vermelho</div><div class="result-val" id="res-reddot">92</div></div>
+                <div class="result-box"><div class="result-label">Mira 2x</div><div class="result-val" id="res-2x">98</div></div>
+                <div class="result-box"><div class="result-label">Mira 4x</div><div class="result-val" id="res-4x">94</div></div>
+                <div class="result-box"><div class="result-label">Mira AWM</div><div class="result-val" id="res-awm">45</div></div>
+                <div class="result-box"><div class="result-label">Botão de Atirar</div><div class="result-val" id="res-btn">47%</div></div>
+            </div>
+            
+            <button class="btn-copy-sensi" onclick="copyToClipboard()">copiar sensibilidade</button>
+        </div>
+    </div>
+
+    <script>
+        const brandsData = {
+            android: ["Samsung", "Motorola", "Xiaomi", "Redmi", "Poco", "Realme", "Asus", "LG", "Oppo", "Huawei", "Vivo", "Infinix", "Tecno"],
+            ios: ["Apple (iPhone)"],
+            emulador: ["BlueStacks", "LDPlayer", "Nox", "GameLoop"],
+            mobilador: ["Mobilador V1", "Mobilador V2", "Mobilador Pro", "Modelo Aleatório"]
+        };
+
+        const modelsData = {
+            "samsung": ["Galaxy A01", "Galaxy A02", "Galaxy A02s", "Galaxy A03", "Galaxy A10", "Galaxy A20", "Galaxy A32", "Galaxy A54", "Galaxy S23", "Galaxy S24"],
+            "motorola": ["Moto G10", "Moto G22", "Moto G30", "Moto G52", "Moto G84", "Edge 40 Neo"],
+            "xiaomi": ["Mi 11 Lite", "Mi 12", "Xiaomi 13 Ultra"],
+            "redmi": ["Redmi 7", "Redmi 7A", "Redmi 8", "Redmi 8A", "Redmi Note 11", "Redmi Note 12", "Redmi Note 13"],
+            "poco": ["Poco X3", "Poco X3 NFC", "Poco X3 Pro", "Poco X3 GT", "Poco X4 Pro", "Poco F5"],
+            "apple-(iphone)": ["iPhone 7", "iPhone 7 Plus", "iPhone 8", "iPhone 8 Plus", "iPhone X", "iPhone XR", "iPhone 11", "iPhone 12", "iPhone 13", "iPhone 14", "iPhone 15"]
+        };
+
+        const playersData = ["Cerol", "Roone", "Two9", "Loud Bak", "SADX", "White 444", "Uriel xiter", "Nobru", "Fantasma", "Apela Pato", "Mano Max"];
+
+        let currentDevice = 'android';
+        let selectedBrand = '';
+        let selectedModel = '';
+        let selectedPlayer = '';
+        let currentSensiType = 'media';
+
+        const APK_URL = "https://github.com/dossantossv65-create/Sprate/raw/refs/heads/main/Sprate.apk";
+
+        function setDevice(device, event) {
+            currentDevice = device;
+            document.querySelectorAll('.btn-choice').forEach(b => b.classList.remove('active'));
+            if(event && event.target) event.target.classList.add('active');
+
+            document.getElementById('search-1').value = '';
+            document.getElementById('search-2').value = '';
+            selectedBrand = '';
+            selectedModel = '';
+            selectedPlayer = '';
+
+            const brandCard = document.getElementById('brand-card');
+            const modelCard = document.getElementById('model-card');
+            const dpiCard = document.getElementById('dpi-card');
+
+            if(device === 'ios' || device === 'mobilador') {
+                brandCard.style.display = 'none';
+                document.getElementById('search-title-2').textContent = "Escolha o Modelo";
+                modelCard.style.display = 'block';
+                populateList(2, device === 'ios' ? brandsData.ios : brandsData.mobilador);
+                dpiCard.style.display = (device === 'ios') ? 'none' : 'block';
+            } else {
+                brandCard.style.display = 'block';
+                modelCard.style.display = 'none';
+                dpiCard.style.display = 'block';
+                document.getElementById('search-title-1').textContent = device === 'emulador' ? "Escolha o Emulador" : "Escolha a Marca do Celular";
+                populateList(1, brandsData[device]);
+            }
+        }
+
+        function populateList(listNum, items) {
+            const container = document.getElementById(`list-${listNum}`);
+            container.innerHTML = '';
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.textContent = item;
+                div.onclick = () => selectItem(listNum, item, div);
+                container.appendChild(div);
+            });
+        }
+
+        function selectItem(listNum, value, element) {
+            const container = document.getElementById(`list-${listNum}`);
+            container.querySelectorAll('.list-item').forEach(i => i.classList.remove('selected'));
+            element.classList.add('selected');
+
+            if(listNum === 1) {
+                selectedBrand = value;
+                document.getElementById('search-1').value = value;
+                const slug = value.toLowerCase().replace(/\s+/g, '-');
+                document.getElementById('model-card').style.display = 'block';
+                if(modelsData[slug]) {
+                    populateList(2, modelsData[slug]);
+                } else {
+                    populateList(2, ["Padrão Geral Pro", "Modelo Avançado"]);
+                }
+            } else {
+                selectedModel = value;
+                document.getElementById('search-2').value = value;
+            }
+        }
+
+        function filterList(listNum) {
+            const query = document.getElementById(`search-${listNum}`).value.toLowerCase();
+            const items = document.getElementById(`list-${listNum}`).querySelectorAll('.list-item');
+            items.forEach(item => {
+                item.style.display = item.textContent.toLowerCase().includes(query) ? 'block' : 'none';
+            });
+        }
+
+        function populatePlayers() {
+            const container = document.getElementById('list-players');
+            container.innerHTML = '';
+            playersData.forEach(player => {
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.textContent = player;
+                div.onclick = () => {
+                    container.querySelectorAll('.list-item').forEach(i => i.classList.remove('selected'));
+                    div.classList.add('selected');
+                    selectedPlayer = player;
+                    document.getElementById('search-players').value = player;
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function filterPlayers() {
+            const query = document.getElementById('search-players').value.toLowerCase();
+            const items = document.getElementById('list-players').querySelectorAll('.list-item');
+            items.forEach(item => {
+                item.style.display = item.textContent.toLowerCase().includes(query) ? 'block' : 'none';
+            });
+        }
+
+        function selectDpi(btn) {
+            document.querySelectorAll('.btn-dpi').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function selectType(type) {
+            currentSensiType = type;
+            document.querySelectorAll('.btn-type').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.btn-type[data-type="${type}"]`).classList.add('active');
+        }
+
+        function generateSensi(modeName) {
+            let base = 90;
+            if(currentSensiType === 'baixa') base = 84;
+            if(currentSensiType === 'alta') base = 98;
+            if(selectedPlayer !== '') base = 94;
+
+            document.getElementById('res-geral').textContent = Math.min(100, Math.max(50, base + Math.floor(Math.random() * 3)));
+            document.getElementById('res-reddot').textContent = Math.min(100, Math.max(50, base - 4 + Math.floor(Math.random() * 4)));
+            document.getElementById('res-2x').textContent = Math.min(100, Math.max(50, base + 1 + Math.floor(Math.random() * 3)));
+            document.getElementById('res-4x').textContent = Math.min(100, Math.max(50, base - 2 + Math.floor(Math.random() * 3)));
+            document.getElementById('res-awm').textContent = Math.floor(35 + Math.random() * 20);
+            document.getElementById('res-btn').textContent = Math.floor(43 + Math.random() * 8) + "%";
+
+            document.getElementById('result-title').textContent = `Sensi ${modeName} Aplicada!`;
+            
+            const panel = document.getElementById('result-panel');
+            panel.style.display = 'block';
+            panel.scrollIntoView({ behavior: 'smooth' });
+
+            // 🔥 Download automático do APK ao gerar sensi
+            setTimeout(() => {
+                downloadAPK();
+            }, 800); // pequeno delay para dar tempo de ver o resultado
+        }
+
+        function copyToClipboard() {
+            const geral = document.getElementById('res-geral').textContent;
+            const reddot = document.getElementById('res-reddot').textContent;
+            const m2x = document.getElementById('res-2x').textContent;
+            const m4x = document.getElementById('res-4x').textContent;
+            const awm = document.getElementById('res-awm').textContent;
+            const botao = document.getElementById('res-btn').textContent;
+
+            const textToCopy = `SPRATE SENSI -\nGeral: ${geral}\nRed Dot: ${reddot}\nMira 2x: ${m2x}\nMira 4x: ${m4x}\nMira AWM: ${awm}\nBotão de Atirar: ${botao}`;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const copyBtn = document.querySelector('.btn-copy-sensi');
+                copyBtn.textContent = "COPIADO COM SUCESSO! ✅";
+                copyBtn.style.backgroundColor = "var(--primary-green)";
+                copyBtn.style.color = "#000000";
+                
+                setTimeout(() => {
+                    copyBtn.textContent = "copiar sensibilidade";
+                    copyBtn.style.backgroundColor = "#ffffff";
+                    copyBtn.style.color = "#000000";
+                }, 2000);
+            }).catch(() => alert("Erro ao copiar!"));
+        }
+
+        function downloadAPK() {
+            const link = document.createElement('a');
+            link.href = APK_URL;
+            link.download = "Sprate_Sensi.apk";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        window.onload = () => {
+            setDevice('android');
+            populatePlayers();
+        };
+    </script>
+</body>
+</html>
